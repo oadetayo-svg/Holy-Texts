@@ -108,6 +108,14 @@ dialog{width:min(560px,92vw);max-height:85vh;border:1px solid var(--line);border
 [data-theme=dark] dialog{background:#151b2e}
 dialog::backdrop{background:rgba(5,10,25,.55);backdrop-filter:blur(6px)}
 dialog h2{margin-top:0}
+.field{display:flex;flex-direction:column;font-size:.85rem;color:var(--soft);gap:4px;min-width:0}
+.field button{text-align:left;font-size:1rem}
+#picker[open]{display:flex;flex-direction:column;gap:10px;height:94vh;max-height:94vh;overflow:hidden;padding:14px}
+.pickHead,.pickNav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pickHead h2{margin:0;font-size:1.15rem}
+#pickGrid{flex:1;display:grid;grid-auto-rows:50px;gap:6px;align-content:start;overflow:hidden}
+#pickGrid button{padding:2px 6px;font-size:.85rem;line-height:1.2;overflow:hidden}
+button:disabled{opacity:.4}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Amiri+Quran&display=swap" rel="stylesheet">
 </head>
@@ -149,15 +157,14 @@ dialog h2{margin-top:0}
 <p class="pick">Tap a language</p>
 <div id="chips" role="group" aria-label="Languages"></div>
 <div class="controls">
-  <label>All languages<select id="language"></select></label>
+  <div class="field">Language<button type="button" id="pickLanguage">Choose language</button><select id="language" hidden></select></div>
   <label>Translation<select id="translation"></select></label>
-  <label><span id="bookLabel">Book</span><select id="book"></select></label>
+  <div class="field"><span id="bookLabel">Book</span><button type="button" id="pickBook">Choose</button><select id="book" hidden></select></div>
   <label id="chapterWrap">Chapter<select id="chapter"></select></label>
   <label id="arabicWrap" hidden>Show Arabic original<select id="arabic"><option value="yes">Yes</option><option value="no">No</option></select></label>
 </div>
 <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>
 <article id="reader" aria-live="polite">Loading…</article>
-<footer>Bible text: <a href="https://bible.helloao.org">Free Use Bible API</a> (AO Lab). Quran text: <a href="https://github.com/fawazahmed0/quran-api">fawazahmed0/quran-api</a>. Each translation keeps its own licence. <span id="licence"></span></footer>
 </main>
 <footer id="site">
   <nav aria-label="Site information">
@@ -186,6 +193,7 @@ dialog h2{margin-top:0}
 <p><b>Accuracy.</b> Texts may contain errors or be unavailable. For study, worship or religious rulings, confirm with a trusted printed copy or scholar.</p>
 <p><b>No warranty.</b> The site is provided as it is. As far as the law allows, we are not responsible for loss caused by using it.</p>
 <p><b>Changes.</b> These terms may be updated. The date above shows the latest version.</p>
+<p id="licence"></p>
 <form method="dialog"><button>Close</button></form></dialog>
 
 <dialog id="privacy"><h2>Privacy</h2>
@@ -194,6 +202,13 @@ dialog h2{margin-top:0}
 <p>Your browser saves your reading choices (such as language, chapter, text size and theme) on your own device. Clear your browser's site data to remove them.</p>
 <p>To show text and fonts, your browser connects to bible.helloao.org, cdn.jsdelivr.net and Google Fonts. These services, and the company hosting this site, may receive technical details such as your IP address under their own privacy policies.</p>
 <form method="dialog"><button>Close</button></form></dialog>
+
+<dialog id="picker" aria-labelledby="pickTitle">
+  <div class="pickHead"><h2 id="pickTitle"></h2><button type="button" id="pickClose" aria-label="Close">✕</button></div>
+  <input id="pickSearch" type="search" placeholder="Search" aria-label="Search">
+  <div id="pickGrid"></div>
+  <div class="pickNav"><button type="button" id="pagePrev">‹ Back</button><span id="pageInfo"></span><button type="button" id="pageNext">More ›</button></div>
+</dialog>
 
 <script>
 const BIBLE = "https://bible.helloao.org/api/";
@@ -307,6 +322,7 @@ function showChapters(){
 
 async function read(){
   const mine = ++run;
+  labels();
   const reader = $("reader");
   const edition = editions.find(e => e.id === $("translation").value && e.lang === $("language").value);
   if (!edition || !$("book").value) return;
@@ -374,6 +390,7 @@ async function start(){
   $("tabQuran").classList.toggle("on", mode === "quran");
   $("reader").textContent = "Loading…";
   for (const id of ["translation","book","chapter"]) $(id).replaceChildren();
+  labels();
   const list = await loadEditions();
   if (asked !== mode) return;
   editions = list;
@@ -424,6 +441,46 @@ $("theme").onclick = () => {
   store.set("theme", t);
 };
 for (const b of document.querySelectorAll("[data-open]")) b.onclick = () => $(b.dataset.open).showModal();
+// grid picker: fills one screen and turns pages instead of scrolling
+let target = null, page = 0;
+function labels(){
+  for (const [sel, btn] of [["language","pickLanguage"],["book","pickBook"]]) {
+    const o = [...$(sel).options].find(o => o.value === $(sel).value);
+    $(btn).textContent = (o ? o.label : "Choose") + " ▾";
+  }
+}
+function drawGrid(){
+  const q = $("pickSearch").value.trim().toLowerCase();
+  const found = [...target.options].filter(o => o.label.toLowerCase().includes(q));
+  const cols = innerWidth < 600 ? 3 : 4;
+  const rows = Math.max(3, Math.floor((innerHeight * .94 - 215) / 56));
+  const per = cols * rows, pages = Math.max(1, Math.ceil(found.length / per));
+  page = Math.min(Math.max(page, 0), pages - 1);
+  $("pickGrid").style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  $("pickGrid").replaceChildren(...found.slice(page * per, (page + 1) * per).map(o => {
+    const b = el("button", o.label, o.value === target.value ? "on" : "");
+    b.type = "button";
+    b.onclick = () => { target.value = o.value; $("picker").close(); target.onchange(); markChip(); labels(); };
+    return b;
+  }));
+  if (!found.length) $("pickGrid").append(el("p", "Nothing found"));
+  $("pageInfo").textContent = `Page ${page + 1} of ${pages}`;
+  $("pagePrev").disabled = page === 0;
+  $("pageNext").disabled = page === pages - 1;
+}
+function openPicker(id, title){
+  target = $(id); page = 0;
+  $("pickTitle").textContent = title;
+  $("pickSearch").value = "";
+  $("picker").showModal();
+  drawGrid();
+}
+$("pickLanguage").onclick = () => openPicker("language", "Choose a language");
+$("pickBook").onclick = () => openPicker("book", mode === "bible" ? "Choose a book" : "Choose a surah");
+$("pickClose").onclick = () => $("picker").close();
+$("pickSearch").oninput = () => { page = 0; drawGrid(); };
+$("pagePrev").onclick = () => { page--; drawGrid(); };
+$("pageNext").onclick = () => { page++; drawGrid(); };
 function open_(m){
   mode = m;
   $("welcome").hidden = true;

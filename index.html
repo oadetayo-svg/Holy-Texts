@@ -116,6 +116,19 @@ dialog h2{margin-top:0}
 #pickGrid{flex:1;display:grid;grid-auto-rows:50px;gap:6px;align-content:start;overflow:hidden}
 #pickGrid button{padding:2px 6px;font-size:.85rem;line-height:1.2;overflow:hidden}
 button:disabled{opacity:.4}
+.hit{background:rgba(246,207,107,.35);border-radius:8px;box-shadow:0 0 0 6px rgba(246,207,107,.35)}
+.shelf{flex-wrap:nowrap;gap:12px;width:100%;max-width:420px;justify-content:space-evenly}
+.tome,.tome:hover{padding:6px 14px;gap:8px}
+.tome b{font-size:.95rem}
+.book{width:100px;height:136px}
+.cover{font-size:.85rem}
+.cover i{font-size:1.7rem}
+.quran .cover span{font-size:1rem}
+.page i{margin-top:8px;font-size:1.1rem}
+#welcome{justify-content:flex-start;padding-top:32px;min-height:0}
+#welcome .about{max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:rise .7s .3s ease backwards}
+#welcome .about h2{font-size:1.15rem;margin:0 0 8px;animation:none}
+#welcome .about p{animation:none;margin:0 0 8px;font-size:.95rem}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Amiri+Quran&display=swap" rel="stylesheet">
 </head>
@@ -139,6 +152,11 @@ button:disabled{opacity:.4}
       <b>Holy Quran</b>
     </button>
   </div>
+  <div class="about">
+    <h2>About HolyTexts</h2>
+    <p>HolyTexts brings the Holy Bible and the Holy Quran together in one simple place. Pick a book, choose your language, and go straight to the chapter, surah or verse you want.</p>
+    <p>Read in English, Arabic and other languages, depending on the translations available. Free to use, with no account needed.</p>
+  </div>
 </section>
 <main id="app" hidden>
 <header>
@@ -160,7 +178,8 @@ button:disabled{opacity:.4}
   <div class="field">Language<button type="button" id="pickLanguage">Choose language</button><select id="language" hidden></select></div>
   <label>Translation<select id="translation"></select></label>
   <div class="field"><span id="bookLabel">Book</span><button type="button" id="pickBook">Choose</button><select id="book" hidden></select></div>
-  <label id="chapterWrap">Chapter<select id="chapter"></select></label>
+  <div class="field" id="chapterWrap">Chapter<button type="button" id="pickChapter">Choose</button><select id="chapter" hidden></select></div>
+  <div class="field">Verse<button type="button" id="pickVerse">Choose</button><select id="verse" hidden></select></div>
   <label id="arabicWrap" hidden>Show Arabic original<select id="arabic"><option value="yes">Yes</option><option value="no">No</option></select></label>
 </div>
 <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>
@@ -327,10 +346,13 @@ async function read(){
   const edition = editions.find(e => e.id === $("translation").value && e.lang === $("language").value);
   if (!edition || !$("book").value) return;
   reader.textContent = "Loading…";
+  $("verse").replaceChildren();
+  labels();
   store.set("mode", mode);
   store.set("lang", edition.lang);
   store.set(mode + "-tr", edition.id);
   const out = document.createDocumentFragment();
+  const numbers = [];
   if (mode === "bible") {
     store.set("book", $("book").value);
     store.set("chapter", $("chapter").value);
@@ -339,7 +361,7 @@ async function read(){
       if (item.type === "heading") out.append(el("h3", item.content.join(" ")));
       if (item.type !== "verse" && item.type !== "hebrew_subtitle") continue;
       const p = el("p", null, "verse");
-      if (item.number) p.append(el("span", item.number, "num"));
+      if (item.number) { p.append(el("span", item.number, "num")); p.dataset.v = item.number; numbers.push(item.number); }
       p.append(item.content.map(c => typeof c === "string" ? c : c.text || c.heading || "").join(" ").replace(/\s+/g," "));
       out.append(p);
     }
@@ -356,18 +378,22 @@ async function read(){
     tr.chapter.forEach((v,i) => {
       if (ar) {
         const a = el("p", ar.chapter[i]?.text, "verse arabic");
-        a.dir = "rtl"; a.lang = "ar";
+        a.dir = "rtl"; a.lang = "ar"; a.dataset.v = v.verse;
         out.append(a);
       }
       const p = el("p", null, "verse" + (edition.lang === "Arabic" ? " arabic" : ""));
       p.dir = edition.rtl ? "rtl" : "ltr";
       p.append(el("span", v.verse, "num"), v.text);
+      p.dataset.v = v.verse; numbers.push(v.verse);
       out.append(p);
     });
   }
   if (mine !== run) return;
   reader.dir = edition.rtl ? "rtl" : "ltr";
   reader.replaceChildren(out);
+  fill($("verse"), numbers.map(n => [n,n]));
+  $("verse").selectedIndex = -1;
+  labels();
   $("licence").replaceChildren();
   if (edition.licence) {
     const a = el("a", "Licence for this translation");
@@ -389,7 +415,7 @@ async function start(){
   $("tabBible").classList.toggle("on", mode === "bible");
   $("tabQuran").classList.toggle("on", mode === "quran");
   $("reader").textContent = "Loading…";
-  for (const id of ["translation","book","chapter"]) $(id).replaceChildren();
+  for (const id of ["translation","book","chapter","verse"]) $(id).replaceChildren();
   labels();
   const list = await loadEditions();
   if (asked !== mode) return;
@@ -444,7 +470,7 @@ for (const b of document.querySelectorAll("[data-open]")) b.onclick = () => $(b.
 // grid picker: fills one screen and turns pages instead of scrolling
 let target = null, page = 0;
 function labels(){
-  for (const [sel, btn] of [["language","pickLanguage"],["book","pickBook"]]) {
+  for (const [sel, btn] of [["language","pickLanguage"],["book","pickBook"],["chapter","pickChapter"],["verse","pickVerse"]]) {
     const o = [...$(sel).options].find(o => o.value === $(sel).value);
     $(btn).textContent = (o ? o.label : "Choose") + " ▾";
   }
@@ -452,7 +478,8 @@ function labels(){
 function drawGrid(){
   const q = $("pickSearch").value.trim().toLowerCase();
   const found = [...target.options].filter(o => o.label.toLowerCase().includes(q));
-  const cols = innerWidth < 600 ? 3 : 4;
+  const numbers = target.id === "chapter" || target.id === "verse";
+  const cols = numbers ? (innerWidth < 600 ? 5 : 8) : (innerWidth < 600 ? 3 : 4);
   const rows = Math.max(3, Math.floor((innerHeight * .94 - 215) / 56));
   const per = cols * rows, pages = Math.max(1, Math.ceil(found.length / per));
   page = Math.min(Math.max(page, 0), pages - 1);
@@ -477,6 +504,15 @@ function openPicker(id, title){
 }
 $("pickLanguage").onclick = () => openPicker("language", "Choose a language");
 $("pickBook").onclick = () => openPicker("book", mode === "bible" ? "Choose a book" : "Choose a surah");
+$("pickChapter").onclick = () => openPicker("chapter", "Choose a chapter");
+$("pickVerse").onclick = () => openPicker("verse", "Choose a verse");
+// jump to the chosen verse and highlight it
+$("verse").onchange = () => {
+  for (const e of $("reader").querySelectorAll(".hit")) e.classList.remove("hit");
+  const found = $("reader").querySelectorAll(`[data-v="${$("verse").value}"]`);
+  for (const e of found) e.classList.add("hit");
+  if (found[0]) found[0].scrollIntoView({block:"center"});
+};
 $("pickClose").onclick = () => $("picker").close();
 $("pickSearch").oninput = () => { page = 0; drawGrid(); };
 $("pagePrev").onclick = () => { page--; drawGrid(); };

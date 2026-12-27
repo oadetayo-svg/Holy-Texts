@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HolyTexts</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230a0f1f'/><text x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='34' font-style='italic' fill='%23f6cf6b'>HT</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0a0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HolyTexts">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD9ElEQVR4Xu2WS2hcVRzGf+e+5mYeyUzrxEpaUpM4bdM8CrW1wYUlVhRXLlyIZKGCoBsRF3XlRtzpVqggrTsrpfhYuClUBKHS2IVNHxLbpLFNYxLzmsk87tx7z5VzxmIWmTsBkW7yLWbIvWfO+c7//33fPyLZ0R3xEGE8xLM1tglsV2C7AtZWbCgAYahPIIIoiv79G5AywnjwfgPUuqhFyrQkIAQEQYRXDREGRBIcx6BeC/W7SEa4CZNKLQQZIUyhnyHBtA0STnyXYwmoO4dhRK7DoacrRa0e6g1n5ip070ri1SWppMn1WyWGCynSKYvl1TpJ18J1Te7NV5i5X9m0Og8QT0+AIQShF/LOq7388uUo+/dmiLyQN17ay5XzJ+jbk6a/N8PJ1wscKmS5fPZZ3h3r48RIJ++/VqBWCTA3ac+WCKj+WbZg8a8q5WrA/fkqZ85NM7dQYqVYp1ryOXN+Gsc2+PCz3zh3YRYrY3P62zt8dOomF35ewFAtiRFaSw2oFlhtNk8eyLG44jHYn9XPjh/Jc3O6hJUwGb++QmnZ462xPvAl80uebs83P8zhtllapM0Q2wIlMj9oaGD3o22slnyefyrPy891Mbwvy9XJNYJaiGUKvba/p53yqqc1om5ubiFlWhAQBIGkq9Ml1+nyxXczfHL6Gp9/fUer/cZUUXmyYU3LYKC3ndt3y6wWfWxLKFO0RCwBpR1ZCxns60CkbG7dLQMWx4Z2YOddfp1cA8vA86Uu9dGBnCYVVv1Y4W1EUwLqcM8LGT6YY/RYJ1cuzXOwt50DhSwvPL2L8Z/+5NC+LImESa7d5r2xPiZuFwkiGDmcx6uFeo9WEHH/EanqKt+r75oXkko2BCWjiEo1JJOytNiUzdS6tXVfZ4BpCk1e2bhVEsYSUBvVfakP0TtJMGyB65jYlqHfGQY6aFRaBqHE/2etYRk4ap0pCGPEEGvD0mqd9qyjw2dn1tG3n12oMXWvTGXNI5F2CCXU1z3MNpue3Skey7tYhmBprc70bJmiSsaM3bQTTQmoPP/45BDPHMlTqQRUVU9NQSZp44eSi+OLnPpqSpf57Tf3c/zwIziWQans6xsnXZNk0uLH8UU++PRG0zhu2gLl69GjnfoWv8+s49VVTwXZtM1QoYNXXtzDyOAOfbNLE8uc/f4Prk4WtQ7UFEw4Jk90p3m8K8XFywtNtRCrgUrZx7AN3XM9biMIpKSmJl89YHBgpyYwcW0JnMYAspQolH1lpIeX9CXJVPMWxBJQh24209Vzdc56JdAE0todjUM3QlVRCBEbxbEibJbh2ooSkonGz5UDNoMOyRY+bDmM4qDy4L9iC+Pi/8U2ge0K/A2tzLUumOiBfAAAAABJRU5ErkJggg==">
 <style>
 :root{--bg:#f7f4ec;--card:#fff;--text:#1f2320;--soft:#6b6f68;--line:#ddd6c6;--accent:#1f6f54;--on:#fff}
 [data-theme=dark]{--bg:#121513;--card:#1b201d;--text:#ecefe9;--soft:#9aa39c;--line:#2f3732;--accent:#5cc39c;--on:#08130e}
@@ -129,6 +135,9 @@ button:disabled{opacity:.4}
 #welcome .about{max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:rise .7s .3s ease backwards}
 #welcome .about h2{font-size:1.15rem;margin:0 0 8px;animation:none}
 #welcome .about p{animation:none;margin:0 0 8px;font-size:.95rem}
+#install{font-weight:700;border-radius:999px;padding:10px 22px}
+#install{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#install[hidden]{display:none}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Amiri+Quran&display=swap" rel="stylesheet">
 </head>
@@ -152,6 +161,7 @@ button:disabled{opacity:.4}
       <b>Holy Quran</b>
     </button>
   </div>
+  <button type="button" id="install"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg> Download the app</button>
   <div class="about">
     <h2>About HolyTexts</h2>
     <p>HolyTexts brings the Holy Bible and the Holy Quran together in one simple place. Pick a book, choose your language, and go straight to the chapter, surah or verse you want.</p>
@@ -194,6 +204,13 @@ button:disabled{opacity:.4}
   <p>Designed by <b>Nexoryn Tech</b> (Renzy Design)</p>
 </footer>
 
+<dialog id="installHelp"><h2>Download HolyTexts</h2>
+<p><b>iPhone or iPad</b></p>
+<ol><li>Open this website in Safari.</li><li>Tap the Share button.</li><li>Tap "Add to Home Screen", then "Add".</li></ol>
+<p><b>Android</b></p>
+<ol><li>Open this website in Chrome.</li><li>Tap the ⋮ menu.</li><li>Tap "Install app" or "Add to Home screen".</li></ol>
+<form method="dialog"><button>Close</button></form></dialog>
+
 <dialog id="howto"><h2>How to use</h2>
 <ol>
 <li>Tap the Bible or the Quran on the welcome screen.</li>
@@ -202,7 +219,7 @@ button:disabled{opacity:.4}
 <li>Use Previous and Next, or swipe across the text.</li>
 <li>Use A− and A+ to resize text, ◐ for dark mode and ⌂ to go back.</li>
 </ol>
-<p>You need an internet connection.</p><form method="dialog"><button>Close</button></form></dialog>
+<p>You need an internet connection to load new chapters. In the installed app, chapters you have already opened may also work offline.</p><form method="dialog"><button>Close</button></form></dialog>
 
 <dialog id="terms"><h2>Terms &amp; conditions</h2>
 <p>Last updated: 27 December 2026</p>
@@ -218,7 +235,7 @@ button:disabled{opacity:.4}
 <dialog id="privacy"><h2>Privacy</h2>
 <p>Last updated: 27 December 2026</p>
 <p>HolyTexts has no accounts, adverts or analytics, and does not ask for your name or contact details.</p>
-<p>Your browser saves your reading choices (such as language, chapter, text size and theme) on your own device. Clear your browser's site data to remove them.</p>
+<p>Your browser saves your reading choices (such as language, chapter, text size and theme) on your own device. Pages and chapters you open may also be kept on your device for offline reading. Clear your browser's site data to remove them.</p>
 <p>To show text and fonts, your browser connects to bible.helloao.org, cdn.jsdelivr.net and Google Fonts. These services, and the company hosting this site, may receive technical details such as your IP address under their own privacy policies.</p>
 <form method="dialog"><button>Close</button></form></dialog>
 
@@ -517,6 +534,18 @@ $("pickClose").onclick = () => $("picker").close();
 $("pickSearch").oninput = () => { page = 0; drawGrid(); };
 $("pagePrev").onclick = () => { page--; drawGrid(); };
 $("pageNext").onclick = () => { page++; drawGrid(); };
+// download / install
+let installPrompt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+addEventListener("appinstalled", () => { $("install").hidden = true; });
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("install").hidden = true;
+$("install").onclick = async () => {
+  if (!installPrompt) return $("installHelp").showModal();   // iPhone and others: show the steps
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+};
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(console.error);
 function open_(m){
   mode = m;
   $("welcome").hidden = true;
